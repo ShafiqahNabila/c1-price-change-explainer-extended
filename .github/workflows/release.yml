@@ -1,0 +1,56 @@
+name: release
+# Builds the Windows installer on a Windows runner (bundled Node.js 22 + the Nuxt production
+# build + the sample data) and attaches it to the GitHub Release when a v* tag is created.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Assemble the app folder (no .env, no keys, no full company data)
+        shell: pwsh
+        run: |
+          $b = "installer\build"
+          New-Item -ItemType Directory -Force $b | Out-Null
+          Copy-Item (Get-Command node).Source "$b\node.exe"
+          Copy-Item -Recurse .output "$b\.output"
+          Copy-Item -Recurse sample_data "$b\sample_data"
+          Copy-Item installer\launcher.mjs "$b\launcher.mjs"
+          Copy-Item LICENSE "$b\LICENSE"
+          if (Test-Path "$b\.env") { throw ".env must not be in the installer" }
+          if (Select-String -Path "$b\.output\**\*.mjs" -Pattern "sk-[A-Za-z0-9_-]{20,}" -Quiet) { throw "key found in bundle" }
+      - name: Smoke test the bundled app
+        shell: pwsh
+        run: |
+          $env:PORT = "3300"; $env:HOST = "127.0.0.1"; $env:NUXT_DATA_DIR = "$env:RUNNER_TEMP\pcedata"
+          $p = Start-Process -FilePath installer\build\node.exe -ArgumentList "installer\build\.output\server\index.mjs" -WorkingDirectory installer\build -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 40; $i++) { try { if ((Invoke-WebRequest http://127.0.0.1:3300/api/health -UseBasicParsing).StatusCode -eq 200) { $ok = $true; break } } catch {} ; Start-Sleep 1 }
+          Stop-Process -Id $p.Id -Force
+          if (-not $ok) { throw "bundled app did not start" }
+      - name: Build installer with Inno Setup
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart("v"); if (-not ($ver -match '^\d')) { $ver = "0.0.0" }
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$ver" installer\PriceChangeExplainerExtended.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: installer/Output/*.exe
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/*.exe

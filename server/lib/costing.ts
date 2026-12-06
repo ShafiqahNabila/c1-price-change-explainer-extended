@@ -113,7 +113,7 @@ export interface ItemComparison {
   oldUnit: string | null, sapUnit: string, newUnit: string | null,
   vsSap: string, vsOld: string | null, shareVsSapPct: string | null, shareVsOldPct: string | null,
   direction: 'up' | 'down' | 'unchanged', suppliers: SupplierPrice[], flags: Flag[],
-  evidence: { id: string, submissionId: number, supplier: string, vendorId: string, effective: string, submittedAt: string, status: string, price: string, currency: string, per: number, previous: string | null, changePct: string | null, reason: string, applied: boolean }[]
+  evidence: { id: string, submissionId: number, supplier: string, vendorId: string, effective: string, submittedAt: string, status: string, price: string, currency: string, per: number, previous: string | null, changePct: string | null, reason: string, applied: boolean, flagged: boolean, flagReason: string | null }[]
 }
 
 /** Procurement view: SAP costed BOM now vs re-costed on `date` with submissions vs last year's BOM. */
@@ -135,7 +135,7 @@ export function compareProduct(db: DB, product: string, date: string, include: '
     sapTotal = sapTotal.plus(l.value)
     const o = old.get(l.material)
     const subs = db.prepare(`SELECT s.*, v.name AS vendor_name FROM submissions s LEFT JOIN vendors v ON v.vendor_id = s.vendor_id
-      WHERE s.material = ? AND s.status IN ('approved','pending') ORDER BY s.effective_date, s.id`).all(l.material) as (Sub & { vendor_name: string, previous_price: string | null, change_pct: string | null })[]
+      WHERE s.material = ? AND s.status IN ('approved','pending') ORDER BY s.effective_date, s.id`).all(l.material) as (Sub & { vendor_name: string, previous_price: string | null, change_pct: string | null, flagged: number, flag_reason: string | null })[]
     const appliedIds = new Set(prices.map(p => p.submissionId).filter(Boolean))
     const vsSap = newExt.minus(l.value)
     items.push({
@@ -145,7 +145,7 @@ export function compareProduct(db: DB, product: string, date: string, include: '
       direction: vsSap.abs().lt('0.00005') ? 'unchanged' : vsSap.gt(0) ? 'up' : 'down',
       suppliers: prices, flags,
       evidence: subs.map(s => ({ id: `S${s.id}`, submissionId: s.id, supplier: s.vendor_name || s.vendor_id, vendorId: s.vendor_id, effective: s.effective_date, submittedAt: s.submitted_at, status: s.status,
-        price: s.price, currency: s.currency, per: s.per, previous: s.previous_price, changePct: s.change_pct, reason: s.reason, applied: appliedIds.has(s.id) })),
+        price: s.price, currency: s.currency, per: s.per, previous: s.previous_price, changePct: s.change_pct, reason: s.reason, applied: appliedIds.has(s.id), flagged: !!s.flagged, flagReason: s.flag_reason })),
     })
   }
   const oldTotal = oldTotals ? new Decimal(oldTotals.material) : null

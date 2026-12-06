@@ -47,6 +47,8 @@ jobs:
           PORT=3200 HOST=127.0.0.1 NUXT_DATA_DIR=./.data-load NUXT_DEMO_ACCOUNTS=true NUXT_LLM_PROVIDER=fake NUXT_API_RATE_PER_MINUTE=100000 NUXT_LOG_LEVEL=warn node .output/server/index.mjs &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:3200/api/health >/dev/null && break; sleep 1; done
           BASE_URL=http://127.0.0.1:3200 USERS=20 SECONDS=30 node scripts/loadtest.mjs | tee capacity.md
+      - name: Evaluation script dry run (stand-in model, sample products)
+        run: BASE_URL=http://127.0.0.1:3200 node scripts/evaluate.mjs --sample
       - uses: actions/upload-artifact@v4
         if: always()
         with:

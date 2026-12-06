@@ -54,6 +54,7 @@ export function buildPayload(c: Comparison) {
       change_vs_last_year_myr: i.vsOld, flags: [...new Set(i.flags.map(f => f.kind))],
       evidence: i.evidence.map(e => ({
         id: e.id, supplier: e.supplier, effective: e.effective, applied: e.applied, status: e.status, change_pct: e.changePct,
+        flagged_for_review: e.flagged ? e.flagReason : null,
         supplier_text: e.reason.slice(0, 300), reason_quality: classifyReason(e.reason),
       })),
     })),
