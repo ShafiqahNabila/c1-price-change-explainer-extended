@@ -22,7 +22,8 @@ function readText(path: string): string {
   if (lstatSync(path).isSymbolicLink()) throw new Error('symbolic links are not read')
   if (statSync(path).size > MAX_FILE_BYTES) throw new Error('file too large')
   const buf = readFileSync(path)
-  return buf.toString('utf8').replace(/^﻿/, '')
+  const text = buf.toString('utf8')
+  return text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text
 }
 
 // ---------------------------------------------------------------- SAP list reports
