@@ -54,7 +54,7 @@ export function readWorkbook(path: string): Sheet[] {
     })
   }
   catch (e) {
-    throw new Error(`not a valid Excel file (${(e as Error).message})`)
+    throw new Error(`not a valid Excel file (${(e as Error).message})`, { cause: e })
   }
   const get = (n: string) => (files[n] ? strFromU8(files[n]!) : '')
 

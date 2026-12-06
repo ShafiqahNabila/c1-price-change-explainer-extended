@@ -5,7 +5,7 @@ interface Item { material: string, description: string, uom: string, current: { 
 const data = ref<{ today: string, items: Item[] } | null>(null)
 const loadError = ref('')
 const form = reactive({ material: '', price: '', currency: 'MYR', per: '1', effectiveDate: '', reason: '' })
-const errors = reactive<Record<string, string>>({})
+const errors = ref<Record<string, string>>({})
 const message = ref('')
 const error = ref('')
 const busy = ref(false)
@@ -29,12 +29,13 @@ const changePct = computed(() => {
 })
 
 function validate() {
-  for (const k of Object.keys(errors)) delete errors[k]
-  if (!form.material) errors.material = 'Choose an item.'
-  if (!/^\d{1,9}(\.\d{1,6})?$/.test(form.price) || Number(form.price) <= 0) errors.price = 'Enter a price above zero, for example 12.50.'
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.effectiveDate)) errors.effectiveDate = 'Choose the date the price starts.'
-  if (form.reason.trim().length < 10) errors.reason = 'Please explain why the price changes (at least 10 characters).'
-  return !Object.keys(errors).length
+  const e: Record<string, string> = {}
+  if (!form.material) e.material = 'Choose an item.'
+  if (!/^\d{1,9}(\.\d{1,6})?$/.test(form.price) || Number(form.price) <= 0) e.price = 'Enter a price above zero, for example 12.50.'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.effectiveDate)) e.effectiveDate = 'Choose the date the price starts.'
+  if (form.reason.trim().length < 10) e.reason = 'Please explain why the price changes (at least 10 characters).'
+  errors.value = e
+  return !Object.keys(e).length
 }
 
 async function submit() {

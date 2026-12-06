@@ -38,7 +38,7 @@ export function useApi() {
     catch (e: unknown) {
       const err = e as { data?: { statusMessage?: string, message?: string }, statusMessage?: string, statusCode?: number }
       if (err.statusCode === 401 && import.meta.client) await navigateTo('/login')
-      throw new Error(err.data?.statusMessage || err.data?.message || err.statusMessage || 'Something went wrong. Please try again.')
+      throw new Error(err.data?.statusMessage || err.data?.message || err.statusMessage || 'Something went wrong. Please try again.', { cause: e })
     }
   }
 }
