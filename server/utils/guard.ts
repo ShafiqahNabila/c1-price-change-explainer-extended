@@ -2,7 +2,7 @@
 // for changes the CSRF token. A supplier's vendor id always comes from the session, never
 // from the request, so a supplier cannot ask for another supplier's data.
 import type { H3Event } from 'h3'
-import type { ZodTypeAny, z } from 'zod'
+import type { z } from 'zod'
 import { sessionUser, type Role, type User } from '../lib/auth'
 import { getConfig } from '../lib/config'
 import { getDb } from '../lib/db'
@@ -22,7 +22,7 @@ export function requireUser(event: H3Event, roles?: Role[]): User {
   return s.user
 }
 
-export async function body<T extends ZodTypeAny>(event: H3Event, schema: T): Promise<z.infer<T>> {
+export async function body<T extends z.ZodType>(event: H3Event, schema: T): Promise<z.output<T>> {
   const raw = await readBody(event).catch(() => null)
   const r = schema.safeParse(raw ?? {})
   if (!r.success) {
