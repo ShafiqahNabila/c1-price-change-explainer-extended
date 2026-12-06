@@ -18,7 +18,7 @@ export function today(tz = getConfig().businessTz): string {
 export const submissionSchema = z.object({
   material: z.string().trim().regex(/^\d{1,18}$/, 'Choose an item'),
   price: z.string().trim().regex(/^\d{1,9}(\.\d{1,6})?$/, 'Price must be a number with at most 6 decimals, for example 12.50')
-    .refine(p => new Decimal(p).gt(0), 'Price must be more than zero'),
+    .refine(p => !/^\d{1,9}(\.\d{1,6})?$/.test(p) || new Decimal(p).gt(0), 'Price must be more than zero'),
   currency: z.enum(CURRENCIES),
   per: z.coerce.number().refine(n => [1, 100, 1000].includes(n), 'Price per must be 1, 100 or 1000 units'),
   effectiveDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Effective date must be a date').refine((d) => {
