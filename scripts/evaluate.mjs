@@ -40,7 +40,7 @@ class Client {
     const sc = r.headers.get('set-cookie')
     if (sc) this.cookie = sc.split(';')[0]
     const text = await r.text()
-    let data = null
+    let data
     try { data = JSON.parse(text) } catch { data = text }
     return { status: r.status, data }
   }
