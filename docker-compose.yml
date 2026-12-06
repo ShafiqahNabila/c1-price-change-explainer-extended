@@ -1,0 +1,20 @@
+# One command: docker compose up -d   (then open http://localhost:3000)
+# Settings come from .env (copy .env.example). The legacy folders are mounted READ ONLY.
+services:
+  app:
+    build: .
+    image: price-change-explainer-extended:1.0.0
+    env_file: .env
+    environment:
+      NUXT_DATA_DIR: /data
+      NUXT_LEGACY_EXPORT_DIR: /legacy/exports
+      NUXT_LEGACY_COMPANY_DIR: /legacy/company_files
+    ports:
+      - "3000:3000"
+    volumes:
+      - appdata:/data
+      - ${LEGACY_DIR:-./sample_data}:/legacy:ro
+    restart: unless-stopped
+    stop_grace_period: 20s
+volumes:
+  appdata:
