@@ -1,0 +1,51 @@
+name: ci
+# PR-13: lint, type check, tests, production build, end-to-end test, backup/restore test,
+# capacity measurement and dependency audit on every push.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Keep the lock file (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-lock
+          path: package-lock.json
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests (re-costing, validation, permissions, approval flow, AI controls)
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Backup and restore test (PR-5)
+        run: node scripts/backup-restore-test.mjs
+      - name: End-to-end test of the main journey (production build)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Capacity, 20 users for 30 s (PR-15)
+        run: |
+          PORT=3200 HOST=127.0.0.1 NUXT_DATA_DIR=./.data-load NUXT_DEMO_ACCOUNTS=true NUXT_LLM_PROVIDER=fake NUXT_API_RATE_PER_MINUTE=100000 NUXT_LOG_LEVEL=warn node .output/server/index.mjs &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3200/api/health >/dev/null && break; sleep 1; done
+          BASE_URL=http://127.0.0.1:3200 USERS=20 SECONDS=30 node scripts/loadtest.mjs | tee capacity.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence
+          path: |
+            capacity.md
+            playwright-report/
+      - name: Dependency audit (production, high and critical)
+        run: npm audit --omit=dev --audit-level=high
