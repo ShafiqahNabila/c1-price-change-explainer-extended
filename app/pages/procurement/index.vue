@@ -39,7 +39,7 @@ async function ask() {
   catch (e) { error.value = (e as Error).message }
   finally { clearInterval(t); asking.value = false }
 }
-const cls = (v: string | null) => (v === null ? '' : Number(v) > 0.00005 ? 'up' : Number(v) < -0.00005 ? 'down' : '')
+const cls = (v: string | null | undefined) => (v === null || v === undefined ? '' : Number(v) > 0.00005 ? 'up' : Number(v) < -0.00005 ? 'down' : '')
 </script>
 
 <template>
