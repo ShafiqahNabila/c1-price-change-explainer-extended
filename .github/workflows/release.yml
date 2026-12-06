@@ -5,6 +5,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach the installer to"
+        required: true
+        default: "v1.0.0"
 permissions:
   contents: write
 jobs:
@@ -34,15 +39,17 @@ jobs:
         shell: pwsh
         run: |
           $env:PORT = "3300"; $env:HOST = "127.0.0.1"; $env:NUXT_DATA_DIR = "$env:RUNNER_TEMP\pcedata"
-          $p = Start-Process -FilePath installer\build\node.exe -ArgumentList "installer\build\.output\server\index.mjs" -WorkingDirectory installer\build -PassThru
+          $p = Start-Process -FilePath "$PWD\installer\build\node.exe" -ArgumentList ".output\server\index.mjs" -WorkingDirectory "$PWD\installer\build" -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP\out.txt" -RedirectStandardError "$env:RUNNER_TEMP\err.txt"
           $ok = $false
-          for ($i = 0; $i -lt 40; $i++) { try { if ((Invoke-WebRequest http://127.0.0.1:3300/api/health -UseBasicParsing).StatusCode -eq 200) { $ok = $true; break } } catch {} ; Start-Sleep 1 }
-          Stop-Process -Id $p.Id -Force
+          for ($i = 0; $i -lt 60; $i++) { try { if ((Invoke-WebRequest http://127.0.0.1:3300/api/health -UseBasicParsing).StatusCode -eq 200) { $ok = $true; break } } catch {} ; if ($p.HasExited) { break } ; Start-Sleep 1 }
+          Get-Content "$env:RUNNER_TEMP\out.txt" -Tail 20 -ErrorAction SilentlyContinue
+          Get-Content "$env:RUNNER_TEMP\err.txt" -Tail 20 -ErrorAction SilentlyContinue
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
           if (-not $ok) { throw "bundled app did not start" }
       - name: Build installer with Inno Setup
         shell: pwsh
         run: |
-          $ver = "${{ github.ref_name }}".TrimStart("v"); if (-not ($ver -match '^\d')) { $ver = "0.0.0" }
+          $ver = "${{ inputs.tag || github.ref_name }}".TrimStart("v"); if (-not ($ver -match '^\d')) { $ver = "0.0.0" }
           if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$ver" installer\PriceChangeExplainerExtended.iss
       - uses: actions/upload-artifact@v4
@@ -50,7 +57,8 @@ jobs:
           name: installer
           path: installer/Output/*.exe
       - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: installer/Output/*.exe
