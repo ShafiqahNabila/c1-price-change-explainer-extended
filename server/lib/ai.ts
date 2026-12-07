@@ -72,7 +72,11 @@ submissions submitted supplier suppliers than that their them then there these t
 unknown vague value were what when where which while with within without year years caution cautions flagged flag flags large limit conflict
 conflicting instruction instructions ignored text contains looks appears treated portal recost recosted cost-wise next later until date dates
 moved held unchanged combined together various multiple single mostly primarily largely modest significant percent reported report
-summary summarise summarised summarized below following listed shown`.split(/\s+/))
+summary summarise summarised summarized below following listed shown
+tcurr table another others direction future available usable entry entries include includes including require requires required
+reconciliation reconcile check checked provide provided provides reduction commitment stated state mostly component components
+portion contradict contradicts contradiction inconsistent match matches mismatch differ differs meanwhile neither since marked
+quote quoted quoting effect effective schedule scheduled waiting approval approve review reviewed`.split(/\s+/))
 const stem = (w: string) => w.replace(/(ing|ed|es|s)$/, m => (w.length > 5 ? '' : m))
 const words = (t: string) => new Set((t.toLowerCase().match(/[a-z]{4,}/g) || []).map(stem))
 
@@ -88,7 +92,7 @@ export function validate(answer: Record<string, unknown>, c: Comparison, payload
   for (const i of c.items) { words(i.description).forEach(w => base.add(w)); i.evidence.forEach(e => words(e.supplier).forEach(w => base.add(w))) }
   ALLOWED_THEMES.forEach(t => words(t).forEach(w => base.add(w)))
   const specificWords = new Set<string>()
-  for (const i of c.items) for (const e of i.evidence) if (classifyReason(e.reason) === 'specific') words(e.reason).forEach(w => specificWords.add(w))
+  for (const i of c.items) for (const e of i.evidence) if (classifyReason(e.reason) !== 'suspect') words(e.reason).forEach(w => specificWords.add(w))
   const loose = (t: string, extra: Set<string>) => [...words(t)].filter(w => !base.has(w) && !extra.has(w))
   // dates (2027-01-08) and submission ids (S12) are not amounts
   const badNums = (t: string) => (t.replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ').replace(/\bS\d+\b/g, ' ').match(/\d+(\.\d+)?/g) || []).filter(n => !allowedNums.has(n) && !/^20\d\d$/.test(n))
@@ -122,7 +126,9 @@ export function validate(answer: Record<string, unknown>, c: Comparison, payload
       return true
     })
     const text = str(a.explanation)
-    const lw = loose(text, new Set(ids.flatMap(id => [...words(ev.get(id)!.e.reason)])))
+    // the item's own reasons may be quoted when describing them (suspect text excluded)
+    const own = item.evidence.filter(e => classifyReason(e.reason) !== 'suspect').flatMap(e => [...words(e.reason)])
+    const lw = loose(text, new Set([...own, ...ids.flatMap(id => [...words(ev.get(id)!.e.reason)])]))
     const bn = badNums(text)
     const saysNone = /no (specific )?reason|not given|unexplained|no submission|pending|not (yet )?applied/i.test(text)
     if (lw.length) checks.ungrounded!.push({ where: pi.material, words: lw })
