@@ -113,12 +113,22 @@ export function validate(answer: Record<string, unknown>, c: Comparison, payload
     if (lw.length) { checks.ungrounded!.push({ where: `theme ${name}`, words: lw }); summary = `${ids.length} supplier reason(s) give this.` }
     themes.push({ theme: name, summary, evidence_ids: ids })
   }
-  const byMat = new Map(((Array.isArray(answer.items) ? answer.items : []) as Record<string, unknown>[]).map(i => [String(i.material), i]))
+  // Models sometimes vary the field names or write the item number as a number or with leading zeros.
+  const norm = (v: unknown) => String(v ?? '').replace(/\D/g, '').replace(/^0+/, '')
+  const rawItems = [answer.items, answer.item_explanations, answer.item_by_item].find(Array.isArray) as Record<string, unknown>[] | undefined
+  const byMat = new Map((rawItems || []).map(i => [norm(i.material ?? i.item ?? i.material_number ?? i.id), {
+    ...i, explanation: i.explanation ?? i.text ?? i.summary, evidence_ids: i.evidence_ids ?? i.evidence ?? i.ids,
+  }]))
+  checks.missing_items = []
   const items = payload.items.map((pi) => {
     const item = c.items.find(i => i.material === pi.material)!
-    const a = byMat.get(pi.material)
-    if (!a) return { material: pi.material, explanation: fallbackItem(item), evidence_ids: [] as string[], source: 'rules' }
-    const ids = ((a.evidence_ids as string[]) || []).filter((id) => {
+    const a = byMat.get(norm(pi.material))
+    if (!a) {
+      checks.missing_items!.push(pi.material)
+      const ids = item.evidence.filter(e => e.applied && classifyReason(e.reason) === 'specific').map(e => e.id)
+      return { material: pi.material, explanation: fallbackItem(item), evidence_ids: ids, source: 'rules (the AI gave no line for this item)' }
+    }
+    const ids = (Array.isArray(a.evidence_ids) ? (a.evidence_ids as unknown[]).map(String) : []).filter((id) => {
       const x = ev.get(id)
       if (!x) { checks.invalid_ids!.push(id); return false }
       if (x.item.material !== pi.material) { checks.wrong_item_ids!.push(id); return false }
@@ -179,9 +189,10 @@ export function fallbackAnswer(c: Comparison, note: string) {
   }
 }
 
-function logCall(db: DB, row: { userId: number, product: string, model: string, status: string, tin?: number, tout?: number, ms: number, cost?: number | null, error?: string, requestId?: string }) {
-  db.prepare('INSERT INTO ai_calls (at, user_id, product, model, prompt_version, status, tokens_in, tokens_out, latency_ms, cost_usd, error, request_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(nowIso(), row.userId, row.product, row.model, PROMPT_VERSION, row.status, row.tin ?? null, row.tout ?? null, row.ms, row.cost == null ? null : row.cost.toFixed(6), row.error ?? null, row.requestId ?? null)
+function logCall(db: DB, row: { userId: number, product: string, model: string, status: string, tin?: number, tout?: number, ms: number, cost?: number | null, error?: string, requestId?: string, output?: unknown }) {
+  db.prepare('INSERT INTO ai_calls (at, user_id, product, model, prompt_version, status, tokens_in, tokens_out, latency_ms, cost_usd, error, request_id, output) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(nowIso(), row.userId, row.product, row.model, PROMPT_VERSION, row.status, row.tin ?? null, row.tout ?? null, row.ms, row.cost == null ? null : row.cost.toFixed(6), row.error ?? null, row.requestId ?? null,
+      row.output === undefined || row.output === null ? null : JSON.stringify(row.output).slice(0, 50000))
   log('info', 'ai.call', { requestId: row.requestId, model: row.model, status: row.status, tokensIn: row.tin, tokensOut: row.tout, ms: row.ms, costUsd: row.cost, product: row.product })
 }
 
@@ -250,11 +261,11 @@ export async function explain(db: DB, c: Comparison, userId: number, requestId?:
   }
   meta.ms = Date.now() - started
   const cost = cfg.llmProvider === 'fake' ? 0 : costUsd(cfg.llmModel, meta.tokensIn, meta.tokensOut)
-  logCall(db, { userId, product: c.product, model: cfg.llmProvider === 'fake' ? 'fake' : cfg.llmModel, status: content ? 'ok' : 'failed', tin: meta.tokensIn, tout: meta.tokensOut, ms: meta.ms, cost, error: meta.error ?? undefined, requestId })
+  logCall(db, { userId, product: c.product, model: cfg.llmProvider === 'fake' ? 'fake' : cfg.llmModel, status: content ? 'ok' : 'failed', tin: meta.tokensIn, tout: meta.tokensOut, ms: meta.ms, cost, error: meta.error ?? undefined, requestId, output: content })
   if (!content) return { answer: fallbackAnswer(c, `${meta.error || 'No AI answer.'} Showing the rule-based summary.`), meta }
   meta.mode = 'ai'
   meta.error = null
-  return { answer: validate(content, c, payload), meta }
+  return { answer: validate(content, c, payload), meta, raw: content }
 }
 
 /** Stand-in model (NUXT_LLM_PROVIDER=fake) for tests and offline demos. */

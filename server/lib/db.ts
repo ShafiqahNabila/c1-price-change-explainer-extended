@@ -115,6 +115,11 @@ CREATE TABLE ai_calls (
 CREATE TABLE notifications (id INTEGER PRIMARY KEY, at TEXT NOT NULL, user_id INTEGER, role TEXT, message TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);
 `,
   },
+  {
+    version: 2,
+    name: 'keep the AI answer in the run log',
+    sql: `ALTER TABLE ai_calls ADD COLUMN output TEXT;`,
+  },
 ]
 
 let instance: DB | null = null
