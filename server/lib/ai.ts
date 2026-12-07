@@ -206,8 +206,9 @@ export async function explain(db: DB, c: Comparison, userId: number, requestId?:
       meta.error = 'No AI key is configured; showing the rule-based summary.'
       return { answer: fallbackAnswer(c, meta.error), meta }
     }
-    const reasoning = /^(gpt-5|o\d)/.test(cfg.llmModel)
-    const body = { model: cfg.llmModel, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userPrompt(payload) }],
+    // gpt-5 and later, and the o-series, take max_completion_tokens and no temperature
+    const reasoning = Number(cfg.llmModel.match(/^gpt-(\d+)/)?.[1] || 0) >= 5 || /^o\d/.test(cfg.llmModel)
+    const body: Record<string, unknown> = { model: cfg.llmModel, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userPrompt(payload) }],
       ...(reasoning ? { reasoning_effort: 'low', max_completion_tokens: 6000 } : { temperature: 0, max_tokens: 3000 }) }
     for (let attempt = 0; attempt < 2 && !content; attempt++) {
       const ac = new AbortController()
@@ -216,6 +217,17 @@ export async function explain(db: DB, c: Comparison, userId: number, requestId?:
         const r = await fetchImpl(`${cfg.llmBaseUrl}/chat/completions`, { method: 'POST', signal: ac.signal,
           headers: { 'Authorization': `Bearer ${cfg.llmApiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         if (r.status === 401 || r.status === 403) { meta.error = 'The AI service rejected the key.'; break }
+        if (r.status === 400 || r.status === 404) {
+          const t = await r.text()
+          if (attempt === 0 && /unsupported|not supported|temperature|max_tokens|reasoning_effort/i.test(t)) {
+            delete body.temperature
+            delete body.reasoning_effort
+            if (body.max_tokens) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens }
+            continue
+          }
+          meta.error = `The AI service refused model ${cfg.llmModel} (not available to this key, or the request was refused). Set NUXT_LLM_MODEL to another model, for example gpt-5-mini.`
+          break
+        }
         if (!r.ok) { meta.error = `The AI service answered ${r.status}.`; continue }
         const data = await r.json() as { choices: { message: { content: string } }[], usage?: { prompt_tokens: number, completion_tokens: number } }
         meta.tokensIn = data.usage?.prompt_tokens || 0
