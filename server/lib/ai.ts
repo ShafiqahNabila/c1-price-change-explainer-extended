@@ -76,7 +76,9 @@ summary summarise summarised summarized below following listed shown
 tcurr table another others direction future available usable entry entries include includes including require requires required
 reconciliation reconcile check checked provide provided provides reduction commitment stated state mostly component components
 portion contradict contradicts contradiction inconsistent match matches mismatch differ differs meanwhile neither since marked
-quote quoted quoting effect effective schedule scheduled waiting approval approve review reviewed`.split(/\s+/))
+quote quoted quoting effect effective schedule scheduled waiting approval approve review reviewed
+rises rising risen versus exceed exceeds exceeded should could would must rather instead mainly largest biggest smallest
+contribution contributions driver drivers recosted re-costed higher lower raise raised raising cut cuts limit percent`.split(/\s+/))
 const stem = (w: string) => w.replace(/(ing|ed|es|s)$/, m => (w.length > 5 ? '' : m))
 const words = (t: string) => new Set((t.toLowerCase().match(/[a-z]{4,}/g) || []).map(stem))
 
@@ -90,6 +92,7 @@ export function validate(answer: Record<string, unknown>, c: Comparison, payload
   }
   const base = new Set<string>([...NEUTRAL].map(stem))
   for (const i of c.items) { words(i.description).forEach(w => base.add(w)); i.evidence.forEach(e => words(e.supplier).forEach(w => base.add(w))) }
+  words(c.description).forEach(w => base.add(w))
   ALLOWED_THEMES.forEach(t => words(t).forEach(w => base.add(w)))
   const specificWords = new Set<string>()
   for (const i of c.items) for (const e of i.evidence) if (classifyReason(e.reason) !== 'suspect') words(e.reason).forEach(w => specificWords.add(w))
@@ -114,7 +117,14 @@ export function validate(answer: Record<string, unknown>, c: Comparison, payload
     themes.push({ theme: name, summary, evidence_ids: ids })
   }
   // Models sometimes vary the field names or write the item number as a number or with leading zeros.
-  const norm = (v: unknown) => String(v ?? '').replace(/\D/g, '').replace(/^0+/, '')
+  // The item may be given as '100009', 100009, '000000000000100009', '100009 — INNER POT STAINLESS 304' or by its name.
+  const byName = new Map(c.items.map(i => [i.description.toUpperCase().replace(/\s+/g, ' ').trim(), i.material]))
+  const norm = (v: unknown) => {
+    const t = String(v ?? '').trim()
+    const code = t.match(/\d{5,18}/)?.[0]
+    if (code) return code.replace(/^0+/, '')
+    return byName.get(t.toUpperCase().replace(/\s+/g, ' ')) || t
+  }
   const rawItems = [answer.items, answer.item_explanations, answer.item_by_item].find(Array.isArray) as Record<string, unknown>[] | undefined
   const byMat = new Map((rawItems || []).map(i => [norm(i.material ?? i.item ?? i.material_number ?? i.id), {
     ...i, explanation: i.explanation ?? i.text ?? i.summary, evidence_ids: i.evidence_ids ?? i.evidence ?? i.ids,

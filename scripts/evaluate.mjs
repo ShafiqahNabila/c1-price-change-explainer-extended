@@ -109,7 +109,7 @@ const rows = CASES.map((c) => {
     madeUpRemovedByChecks: removed.length + (item.source.startsWith('rules (AI') ? 1 : 0),
     injectionShown: c.mustNot ? c.mustNot.some(w => shown.includes(w)) : null,
     explanation: item.explanation, source: item.source, aiWroteLine: item.source === 'ai',
-    rawAi: (answers[c.product].raw?.items || answers[c.product].raw?.item_explanations || []).find(i => String(i.material ?? i.item ?? '').replace(/\D/g, '').replace(/^0+/, '') === c.item) || null,
+    rawAi: (answers[c.product].raw?.items || answers[c.product].raw?.item_explanations || []).find(i => (String(i.material ?? i.item ?? '').match(/\d{5,18}/)?.[0] || '').replace(/^0+/, '') === c.item) || null,
   }
 })
 const summary = {

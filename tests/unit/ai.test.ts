@@ -106,3 +106,19 @@ describe('answer checks and dates', () => {
     expect(v.items.find(i => i.material === '100018')!.source).toBe('ai')
   })
 })
+
+describe('matching the AI item lines', () => {
+  it('accepts an item given with its name, by name only, or with leading zeros', () => {
+    const { cmp } = scenario()
+    const payload = buildPayload(cmp)
+    const ans = { headline: 'Costs rise versus SAP.', themes: [], cautions: [], items: [
+      { material: '100018 — AIR FRYER BASKET', explanation: 'The cost rises; S1 cites stainless steel coil up 8% at the mill.', evidence_ids: ['S1'] },
+      { material: 'RELAY 16A', explanation: 'No specific reason given; S2 was an instruction and was ignored.', evidence_ids: [] },
+      { material: '000000000000100021', explanation: 'No specific reason given (vague).', evidence_ids: [] },
+    ] }
+    const v = validate(ans, cmp, payload)
+    expect(v.checks.missing_items).toEqual([])
+    expect(v.items.find(i => i.material === '100018')!.source).toBe('ai')
+    expect(v.items.find(i => i.material === '100018')!.evidence_ids).toEqual(['S1'])
+  })
+})
