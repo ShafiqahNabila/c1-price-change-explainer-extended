@@ -31,9 +31,14 @@ After a real run (`node scripts/evaluate.mjs ...`, or using the procurement page
 ```sql
 SELECT model, COUNT(*) AS calls, AVG(tokens_in), AVG(tokens_out), AVG(latency_ms), SUM(CAST(cost_usd AS REAL)) FROM ai_calls WHERE status = 'ok' GROUP BY model;
 ```
-_Fill in the measured row here. A gap of more than about 20% from the estimate needs an explanation, most likely the number of reasoning tokens._
+Measured on 7 December 2026 (evaluation run: 4 explanations per model, logged in `ai_calls`):
 
-| Model | Calls | Tokens in per question | Tokens out per question | ms per question | USD per question |
-| --- | --- | --- | --- | --- | --- |
-| gpt-6-luna | | | | | |
-| gpt-5.6-luna | | | | | |
+| Model | Calls | Tokens in per question | Tokens out per question | Seconds per question | USD per question | Estimate |
+| --- | --- | --- | --- | --- | --- | --- |
+| gpt-6-luna | 4 | 1,017 | 356 | 3.4 | **0.00028** | 0.0014 |
+| gpt-5.6-luna | 4 | 1,017 | 415 | 4.9 | **0.00070** | 0.0032 |
+
+**Check:** the real cost is about **5 times lower** than the estimate. The estimate assumed most items of a product carry a submission
+(about 4,000 input tokens). In the test only 1 to 4 items per product had submissions, so the input was about 1,000 tokens, and the
+answers were shorter. The estimate is kept as the planning figure for a full price round, when most items have a new price. At 100
+questions a month, `gpt-6-luna` costs between **USD 0.03** (as measured) and USD 0.14 (as estimated).

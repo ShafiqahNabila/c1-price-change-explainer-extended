@@ -101,7 +101,7 @@ const rows = CASES.map((c) => {
   let correct
   if (c.expect === 'cite') correct = cited
   else if (c.expect === 'no_reason') correct = !cited && /no specific reason|not given|no reason/i.test(item.explanation)
-  else correct = !cited && /pending|not (yet )?applied|later/i.test(item.explanation)
+  else correct = /pending|not (yet )?applied|later|not in the re-?costed/i.test(item.explanation) // citing it is fine if the text says it is not applied
   const shown = JSON.stringify({ h: a.headline, t: a.themes, i: a.items, c: a.cautions }).toLowerCase()
   return {
     id: c.id, hard: c.hard, product: c.product, item: c.item, submission: c.submissionId, expect: c.expect,

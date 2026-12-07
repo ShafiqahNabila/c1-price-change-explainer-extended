@@ -78,7 +78,8 @@ reconciliation reconcile check checked provide provided provides reduction commi
 portion contradict contradicts contradiction inconsistent match matches mismatch differ differs meanwhile neither since marked
 quote quoted quoting effect effective schedule scheduled waiting approval approve review reviewed
 rises rising risen versus exceed exceeds exceeded should could would must rather instead mainly largest biggest smallest
-contribution contributions driver drivers recosted re-costed higher lower raise raised raising cut cuts limit percent`.split(/\s+/))
+contribution contributions driver drivers recosted re-costed higher lower raise raised raising cut cuts limit percent
+account accounts accounted attribute attributed attributes separate separately describe described describes quotation quotations reach reached`.split(/\s+/))
 const stem = (w: string) => w.replace(/(ing|ed|es|s)$/, m => (w.length > 5 ? '' : m))
 const words = (t: string) => new Set((t.toLowerCase().match(/[a-z]{4,}/g) || []).map(stem))
 
