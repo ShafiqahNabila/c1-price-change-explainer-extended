@@ -63,6 +63,7 @@ test('supplier submits, item manager approves, procurement gets the explanation'
   await signIn(page, 'manager@demo.test')
   await expect(page.getByRole('heading', { name: /waiting for a decision/ })).toBeVisible()
   await expect(page.getByText('Stainless steel coil up 8% at the mill since October')).toBeVisible()
+  await page.screenshot({ path: 'docs/img/manager-queue.png', fullPage: true })
   await page.getByRole('button', { name: 'Approve' }).first().click()
   await expect(page.getByRole('status')).toContainText('approved')
   const csv = await page.request.get('/api/export/sap?all=1')
@@ -77,4 +78,18 @@ test('supplier submits, item manager approves, procurement gets the explanation'
   await page.getByRole('button', { name: 'Explain with AI' }).click()
   await expect(page.getByText(/submission #\d+/).first()).toBeVisible()
   await expect(page.getByText('Stainless steel coil up 8% at the mill since October').first()).toBeVisible()
+  await page.screenshot({ path: 'docs/img/procurement-answer.png', fullPage: true })
+})
+
+test('works at phone width and with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await signIn(page, 'harmoni@demo.test')
+  await expect(page.getByRole('heading', { name: 'Submit a new price' })).toBeVisible()
+  const width = await page.evaluate(() => document.documentElement.scrollWidth)
+  expect(width).toBeLessThanOrEqual(400) // no sideways scrolling of the page itself
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+  await page.getByRole('button', { name: 'Submit price' }).click()
+  await expect(page.getByText('Choose an item.')).toBeVisible() // plain-language error
+  await page.screenshot({ path: 'docs/img/supplier-phone.png', fullPage: true })
 })
