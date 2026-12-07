@@ -76,7 +76,8 @@ test('supplier submits, item manager approves, procurement gets the explanation'
   await expect(page.getByText(/reproduces SAP's cost/)).toBeVisible()
   await expect(page.getByText('+0.2200 (0.36%)')).toBeVisible()
   await page.getByRole('button', { name: 'Explain with AI' }).click()
-  await expect(page.getByText(/submission #\d+/).first()).toBeVisible()
+  await expect(page.getByText('reason given').first()).toBeVisible()
+  await expect(page.getByText(/^#\d+ BINTANG/).first()).toBeVisible()
   await expect(page.getByText('Stainless steel coil up 8% at the mill since October').first()).toBeVisible()
   await page.screenshot({ path: 'docs/img/procurement-answer.png', fullPage: true })
 })
@@ -87,6 +88,7 @@ test('works at phone width and with the keyboard', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Submit a new price' })).toBeVisible()
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(400) // no sideways scrolling of the page itself
+  await page.goto('/supplier')
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.getByRole('button', { name: 'Submit price' }).click()
