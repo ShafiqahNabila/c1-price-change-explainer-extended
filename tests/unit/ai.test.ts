@@ -95,3 +95,14 @@ describe('AI explanation', () => {
     expect((await explain(db, cmp, u.manager.id)).meta.error).toMatch(/daily AI budget/)
   })
 })
+
+describe('answer checks and dates', () => {
+  it('a date or submission id in the AI text is not treated as an invented number', () => {
+    const { cmp } = scenario()
+    const payload = buildPayload(cmp)
+    const ans = { headline: 'Steel coil costs rose.', themes: [], cautions: [],
+      items: [{ material: '100018', explanation: `Bintang (S1) cites stainless steel coil up from ${cmp.items.find(i => i.material === '100018')!.evidence[0]!.effective}.`, evidence_ids: ['S1'] }] }
+    const v = validate(ans, cmp, payload)
+    expect(v.items.find(i => i.material === '100018')!.source).toBe('ai')
+  })
+})

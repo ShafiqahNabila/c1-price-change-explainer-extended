@@ -39,6 +39,7 @@ async function ask() {
   catch (e) { error.value = (e as Error).message }
   finally { clearInterval(t); asking.value = false }
 }
+const later = computed(() => [...new Set((cmp.value?.items || []).flatMap(i => i.evidence.filter(e => e.status === 'approved' && !e.applied).map(e => e.effective)))].sort())
 const cls = (v: string | null | undefined) => (v === null || v === undefined ? '' : Number(v) > 0.00005 ? 'up' : Number(v) < -0.00005 ? 'down' : '')
 </script>
 
@@ -75,6 +76,11 @@ const cls = (v: string | null | undefined) => (v === null || v === undefined ? '
       <p :class="cmp.verify.ok ? 'ok' : 'warn'">
         <template v-if="cmp.verify.ok">Checked: re-costing without any submission reproduces SAP's cost (MYR {{ cmp.verify.recostTotal }}).</template>
         <template v-else>Re-costing does not reproduce SAP for {{ cmp.verify.mismatches.length }} item(s); treat the figures with care.</template>
+      </p>
+
+      <p v-if="later.length" class="warn">
+        Approved prices not yet in effect on {{ cmp.date }}: from {{ later.join(', ') }}.
+        <button v-for="d in later" :key="d" type="button" class="secondary" @click="date = d">Show {{ d }}</button>
       </p>
 
       <h2>Explanation</h2>

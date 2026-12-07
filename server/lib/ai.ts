@@ -89,7 +89,8 @@ export function validate(answer: Record<string, unknown>, c: Comparison, payload
   const specificWords = new Set<string>()
   for (const i of c.items) for (const e of i.evidence) if (classifyReason(e.reason) === 'specific') words(e.reason).forEach(w => specificWords.add(w))
   const loose = (t: string, extra: Set<string>) => [...words(t)].filter(w => !base.has(w) && !extra.has(w))
-  const badNums = (t: string) => (t.match(/\d+(\.\d+)?/g) || []).filter(n => !allowedNums.has(n) && !/^20\d\d$/.test(n))
+  // dates (2027-01-08) and submission ids (S12) are not amounts
+  const badNums = (t: string) => (t.replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ').replace(/\bS\d+\b/g, ' ').match(/\d+(\.\d+)?/g) || []).filter(n => !allowedNums.has(n) && !/^20\d\d$/.test(n))
   const str = (v: unknown) => (typeof v === 'string' ? v.slice(0, 700) : '')
 
   const themes = []
