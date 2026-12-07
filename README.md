@@ -113,6 +113,20 @@ One submission and the answer it produced:
   - The answer quotes the reason as *"Stainless steel coil up 8% at the mill" — Bintang Supplies, submission #1, effective <date>, submitted <date>*.
   - The check "re-costing without submissions reproduces SAP's cost" is shown as passed.
 
+### Screens (taken by the end-to-end test on the production build)
+**Item manager's approval queue:** previous and new price, change, the supplier's reason, a note, approve or reject.
+
+![Approval queue](docs/img/manager-queue.png)
+
+**Procurement's answer:** summary box, then one row per item with the reason status, the explanation and the source submission.
+
+![Procurement answer](docs/img/procurement-answer.png)
+
+**Supplier form on a phone (390 px wide):** labelled fields, plain-language errors and no sideways scrolling. The e2e test also
+checks this width, keyboard access (the skip link takes the first Tab) and the error messages.
+
+<img src="docs/img/supplier-phone.png" alt="Supplier form on a phone" width="300">
+
 ## Production readiness
 | ID | How it is met | Where |
 | --- | --- | --- |
@@ -129,7 +143,7 @@ One submission and the answer it produced:
 | PR-11 | CSP, nosniff, DENY framing, no-referrer; API rate limit; secrets scrubbed from logs; `npm audit --omit=dev --audit-level=high` in CI | middleware, `ci.yml` |
 | PR-12 | Server-only calls with timeout, retry and fallback; per-user hourly limit; daily cost cap; versioned prompt; minimal fields; every cited reason, theme, number and word checked; each call logged | `server/lib/ai.ts`, `server/prompts/explain.ts` |
 | PR-13 | Tests for re-costing, validation, permissions, the approval flow and AI controls, plus a Playwright e2e of the whole journey; `npm test`; GitHub Actions runs lint, type check, tests, build, e2e, backup test, load test and audit | `tests/`, `.github/workflows/ci.yml` |
-| PR-14 | Responsive layout; labelled fields; keyboard and focus styles; skip link; plain-language errors; loading, empty and failure states; AA contrast colours | `app/` |
+| PR-14 | Responsive layout; labelled fields; keyboard and focus styles; skip link; plain-language errors; loading, empty and failure states; AA contrast colours; tested at 390 px and with the keyboard in the e2e test (screenshots above) | `app/`, `tests/e2e` |
 | PR-15 | `scripts/loadtest.mjs`: 20 concurrent users for 30 s; p95 measured in CI (see [submission/capacity.md](submission/capacity.md)); the AI answer shows a seconds counter and falls back after 25 s | CI log |
 | PR-16 | [docs/runbook.md](docs/runbook.md) | |
 | PR-17 | Only name and work email stored; retention and PDPA points | runbook §10 |
