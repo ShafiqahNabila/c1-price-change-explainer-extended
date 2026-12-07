@@ -12,6 +12,7 @@ import { PROMPT_VERSION, SYSTEM_PROMPT, userPrompt } from '../prompts/explain'
 type Comparison = ReturnType<typeof compareProduct>
 
 export const PRICES: Record<string, [number, number]> = { // USD per 1M tokens: https://developers.openai.com/api/docs/pricing
+  'gpt-6-luna': [0.10, 0.50], 'gpt-5.6-luna': [0.20, 1.20],
   'gpt-5-mini': [0.25, 2.0], 'gpt-5-nano': [0.05, 0.4], 'gpt-5': [1.25, 10.0], 'gpt-4.1-mini': [0.4, 1.6], 'gpt-4.1-nano': [0.1, 0.4], 'gpt-4o-mini': [0.15, 0.6],
 }
 export function costUsd(model: string, tin: number, tout: number): number | null {

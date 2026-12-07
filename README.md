@@ -174,7 +174,7 @@ Time saved: about **79 minutes per question (93%)** and **10 minutes per submiss
 that is 40 × 10 = 400 minutes, plus 79 per question.
 
 ## Cost estimate
-`gpt-5-mini`: about 4,000 input and 2,000 output tokens per explanation (output includes reasoning), which is about **USD 0.005 per question**.
+`gpt-6-luna`: about 4,000 input and 2,000 output tokens per explanation (output includes reasoning), which is about **USD 0.0014 per question**.
 At 100 questions a month that is under USD 1. The daily cap `NUXT_AI_DAILY_COST_CAP_USD` limits the worst case. Details: [submission/cost_estimate.md](submission/cost_estimate.md).
 
 ## Evaluation

@@ -1,9 +1,9 @@
 // Evaluation of the AI explanation (Scenario 2), through the real API of a running production build.
 //
 //   1. Start the server with the FULL legacy folders, demo accounts and the model to test:
-//      NUXT_LEGACY_EXPORT_DIR=... NUXT_LEGACY_COMPANY_DIR=... NUXT_DEMO_ACCOUNTS=true NUXT_LLM_API_KEY=... NUXT_LLM_MODEL=gpt-5-mini npm start
+//      NUXT_LEGACY_EXPORT_DIR=... NUXT_LEGACY_COMPANY_DIR=... NUXT_DEMO_ACCOUNTS=true NUXT_LLM_API_KEY=... NUXT_LLM_MODEL=gpt-6-luna npm start
 //   2. node scripts/evaluate.mjs                (BASE_URL defaults to http://127.0.0.1:3000)
-//   3. Restart with NUXT_LLM_MODEL=gpt-4.1-mini and run it again: results for both models are combined.
+//   3. Restart with NUXT_LLM_MODEL=gpt-5.6-luna and run it again: results for both models are combined.
 //   --sample runs smaller cases on the sample products (used in CI with the stand-in model).
 //
 // The test products 200009-200012 are not in sample_data and were not used while building.

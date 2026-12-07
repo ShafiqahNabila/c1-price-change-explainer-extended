@@ -2,10 +2,10 @@
 
 | | |
 | --- | --- |
-| Model | `gpt-5-mini` (set by `NUXT_LLM_MODEL`); comparison model `gpt-4.1-mini` |
-| Prices read | 6 December 2026, https://developers.openai.com/api/docs/pricing |
-| gpt-5-mini | USD 0.25 per 1M input tokens, USD 2.00 per 1M output tokens (output includes reasoning tokens) |
-| gpt-4.1-mini | USD 0.40 per 1M input, USD 1.60 per 1M output |
+| Model | `gpt-6-luna` (set by `NUXT_LLM_MODEL`); comparison model `gpt-5.6-luna` |
+| Prices read | 7 December 2026, https://developers.openai.com/api/docs/pricing |
+| gpt-6-luna | USD 0.10 per 1M input tokens, USD 0.50 per 1M output tokens (output includes reasoning tokens) |
+| gpt-5.6-luna | USD 0.20 per 1M input, USD 1.20 per 1M output |
 | Run log | `ai_calls` table and `"msg":"ai.call"` log lines (model, tokens in and out, milliseconds, cost) |
 
 ## Tokens per question
@@ -15,10 +15,10 @@ and up to about 4,000 tokens when most of the 18 to 20 items have one. Output is
 (`reasoning_effort=low`). Working figure: **4,000 in, 2,000 out**.
 
 ## Cost
-| | gpt-5-mini | gpt-4.1-mini |
+| | gpt-6-luna | gpt-5.6-luna |
 | --- | --- | --- |
-| One question | 4,000 × 0.25/1M + 2,000 × 2.00/1M = **USD 0.005** | 4,000 × 0.40/1M + 1,000 × 1.60/1M = USD 0.0032 |
-| Month at 100 questions | **USD 0.50** | USD 0.32 |
+| One question | 4,000 × 0.10/1M + 2,000 × 0.50/1M = **USD 0.0014** | 4,000 × 0.20/1M + 2,000 × 1.20/1M = USD 0.0032 |
+| Month at 100 questions | **USD 0.14** | USD 0.32 |
 | Worst case per day | capped by `NUXT_AI_DAILY_COST_CAP_USD` (default USD 2) | |
 
 **Volume:** 12 products. Questions peak after the yearly price round, at about 2 to 3 per product per month from distributors and
@@ -35,5 +35,5 @@ _Fill in the measured row here. A gap of more than about 20% from the estimate n
 
 | Model | Calls | Tokens in per question | Tokens out per question | ms per question | USD per question |
 | --- | --- | --- | --- | --- | --- |
-| gpt-5-mini | | | | | |
-| gpt-4.1-mini | | | | | |
+| gpt-6-luna | | | | | |
+| gpt-5.6-luna | | | | | |

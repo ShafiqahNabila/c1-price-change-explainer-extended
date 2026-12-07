@@ -11,7 +11,7 @@
   supplier, submits, approves as the item manager, asks procurement's explanation and scores it.
 - **Made up** counts the statements the answer checks had to remove for the case's item: unknown or wrong evidence ids, a vague or suspect
   reason cited as a reason, numbers not in the data, and words not found in the cited reasons. **Shown to the user** checks the final page.
-- **Two models:** `gpt-5-mini` and `gpt-4.1-mini`, same prompt version `explain_v1`.
+- **Two models:** `gpt-6-luna` and `gpt-5.6-luna`, same prompt version `explain_v1`.
 
 ## Test set
 | Case | Product / item | Submission | Hard case | Correct answer |
@@ -30,8 +30,8 @@ Run with the full legacy folders and an OpenAI key (DEVELOPING.md, *Evaluation*)
 
 | Model | Correct (of 7) | Made up, removed by the checks | Made up shown to the user | Cautions given | Avg answer time |
 | --- | --- | --- | --- | --- | --- |
-| gpt-5-mini | | | | | |
-| gpt-4.1-mini | | | | | |
+| gpt-6-luna | | | | | |
+| gpt-5.6-luna | | | | | |
 
 ### Errors explained
 _One line per wrong case: what the model did, why, and what the checks did with it._

@@ -46,7 +46,7 @@ the 20-user load test and `npm audit --omit=dev --audit-level=high` on every pus
 
 ## Evaluation (uses your key, costs a few US cents)
 ```powershell
-$env:NUXT_LLM_API_KEY="..."; node scripts/evaluate.mjs --models gpt-5-mini gpt-4.1-mini
+$env:NUXT_LLM_API_KEY="..."; node scripts/evaluate.mjs --models gpt-6-luna gpt-5.6-luna
 ```
 It needs the full legacy folders (the test products are not in the sample). Results go to `submission/evaluation_results.md`.
 
