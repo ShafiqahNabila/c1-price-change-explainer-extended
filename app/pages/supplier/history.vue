@@ -22,7 +22,7 @@ async function withdraw(id: number) {
     <p v-if="!rows && !error" aria-live="polite">Loading…</p>
     <p v-else-if="rows && !rows.length">You have not submitted any prices yet.</p>
     <div v-else-if="rows" class="table-wrap">
-      <table>
+      <table class="compact">
         <thead><tr><th>#</th><th>Item</th><th class="num">Price</th><th>Effective</th><th>Reason</th><th>Status</th><th class="hide-sm">Submitted</th><th /></tr></thead>
         <tbody>
           <tr v-for="r in rows" :key="String(r.id)">

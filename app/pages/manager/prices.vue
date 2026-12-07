@@ -24,7 +24,7 @@ onMounted(async () => {
     <p v-if="!rows && !error">Loading…</p>
     <p v-else-if="rows && !rows.length">No approved prices yet.</p>
     <div v-else-if="rows" class="table-wrap">
-      <table>
+      <table class="compact">
         <thead><tr><th>#</th><th>Supplier</th><th>Item</th><th class="num">Price</th><th>Effective</th><th>Reason</th><th>In effect</th><th class="hide-sm">Exported</th></tr></thead>
         <tbody>
           <tr v-for="r in rows" :key="String(r.id)">

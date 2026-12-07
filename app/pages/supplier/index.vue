@@ -106,7 +106,7 @@ async function submit() {
       </form>
       <h2>My items and current prices</h2>
       <div class="table-wrap">
-        <table>
+        <table class="compact">
           <thead><tr><th>Item</th><th>Description</th><th class="num">Current price</th><th class="hide-sm">Since</th></tr></thead>
           <tbody>
             <tr v-for="i in data.items" :key="i.material">

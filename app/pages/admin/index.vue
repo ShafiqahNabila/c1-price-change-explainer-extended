@@ -72,7 +72,7 @@ async function reimport() {
 
     <h2>Accounts</h2>
     <div class="table-wrap">
-      <table>
+      <table class="compact">
         <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Supplier</th><th>Status</th><th /></tr></thead>
         <tbody>
           <tr v-for="u in users" :key="String(u.id)">
@@ -95,7 +95,7 @@ async function reimport() {
 
     <h2>Audit trail (latest 100, read only)</h2>
     <div class="table-wrap">
-      <table>
+      <table class="compact">
         <thead><tr><th>When</th><th>Who</th><th>Action</th><th>What</th><th class="hide-sm">Old → new</th><th>Reason</th></tr></thead>
         <tbody>
           <tr v-for="a in auditRows" :key="String(a.id)">

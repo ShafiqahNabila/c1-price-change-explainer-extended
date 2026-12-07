@@ -35,24 +35,34 @@ async function decide(id: number, decision: 'approve' | 'reject') {
     <p v-if="message" class="ok" role="status">{{ message }}</p>
     <p v-if="!rows && !error" aria-live="polite">Loading…</p>
     <p v-else-if="rows && !rows.length" class="card">Nothing is waiting. New submissions appear here.</p>
-    <div v-for="r in rows || []" :key="String(r.id)" class="card">
-      <div class="actions">
-        <b>#{{ r.id }} · {{ r.vendor_name }}</b><span>item {{ r.material }} {{ r.item_description }}</span>
-        <span v-if="r.flagged" class="pill bad">flagged: {{ r.flag_reason }}</span>
-      </div>
-      <p>
-        {{ r.previous_price ? `${r.previous_currency} ${r.previous_price} / ${r.previous_per}` : 'no current price' }} →
-        <b>{{ r.currency }} {{ r.price }} / {{ r.per }}</b>
-        <span v-if="r.change_pct !== null" :class="Number(r.change_pct) > 0 ? 'up' : 'down'"> ({{ Number(r.change_pct) > 0 ? '+' : '' }}{{ r.change_pct }}%)</span>
-        from {{ r.effective_date }}
-      </p>
-      <p><b>Supplier's reason:</b> “{{ r.reason }}”</p>
-      <label :for="`reason-${r.id}`">Your note (required to reject)</label>
-      <input :id="`reason-${r.id}`" v-model="reasons[Number(r.id)]" maxlength="500">
-      <p class="actions">
-        <button type="button" :disabled="busy === r.id" @click="decide(Number(r.id), 'approve')">Approve</button>
-        <button type="button" class="danger" :disabled="busy === r.id" @click="decide(Number(r.id), 'reject')">Reject</button>
-      </p>
+    <div v-if="rows && rows.length" class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr><th>#</th><th>Supplier</th><th>Item</th><th class="num">Current → new price</th><th class="num">Change</th><th>From</th><th>Supplier's reason</th><th>Your note (needed to reject)</th><th>Decision</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in rows" :key="String(r.id)">
+            <td>{{ r.id }}</td>
+            <td>{{ r.vendor_name }}</td>
+            <td><b>{{ r.material }}</b><br><span class="muted">{{ r.item_description }}</span></td>
+            <td class="num">
+              <span class="muted">{{ r.previous_price ? `${r.previous_currency} ${r.previous_price}` : 'none' }}</span><br>
+              <b>{{ r.currency }} {{ r.price }}</b><span class="muted"> / {{ r.per }}</span>
+            </td>
+            <td class="num">
+              <span v-if="r.change_pct !== null" :class="Number(r.change_pct) > 0 ? 'up' : 'down'">{{ Number(r.change_pct) > 0 ? '+' : '' }}{{ r.change_pct }}%</span>
+              <br><span v-if="r.flagged" class="pill bad" :title="String(r.flag_reason)">flagged</span>
+            </td>
+            <td class="nowrap">{{ r.effective_date }}</td>
+            <td><span class="quote">“{{ r.reason }}”</span><div v-if="r.flagged" class="muted">{{ r.flag_reason }}</div></td>
+            <td><label class="sr-only" :for="`reason-${r.id}`">Note for submission {{ r.id }}</label><input :id="`reason-${r.id}`" v-model="reasons[Number(r.id)]" maxlength="500"></td>
+            <td class="nowrap">
+              <button type="button" :disabled="busy === r.id" @click="decide(Number(r.id), 'approve')">Approve</button>
+              <button type="button" class="danger" :disabled="busy === r.id" style="margin-left:6px" @click="decide(Number(r.id), 'reject')">Reject</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>

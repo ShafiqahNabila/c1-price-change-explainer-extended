@@ -42,6 +42,13 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run test:e2e
+      - name: Commit page screenshots (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/img/*.png
+          git diff --cached --quiet || (git commit -m "Update page screenshots from the end-to-end test" && git push)
       - name: Capacity, 20 users for 30 s (PR-15)
         run: |
           PORT=3200 HOST=127.0.0.1 NUXT_DATA_DIR=./.data-load NUXT_DEMO_ACCOUNTS=true NUXT_LLM_PROVIDER=fake NUXT_API_RATE_PER_MINUTE=100000 NUXT_LOG_LEVEL=warn node .output/server/index.mjs &
