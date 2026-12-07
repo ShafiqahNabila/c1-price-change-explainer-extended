@@ -28,7 +28,7 @@ async function signOut() {
     <header class="top">
       <NuxtLink :to="home()" class="brand">Supplier price portal</NuxtLink>
       <nav v-if="user" aria-label="Main">
-        <NuxtLink v-for="l in links" :key="l.to" :to="l.to">{{ l.label }}</NuxtLink>
+        <NuxtLink v-for="l in links" :key="l.to" :to="l.to" :aria-current="$route.path === l.to ? 'page' : undefined">{{ l.label }}</NuxtLink>
       </nav>
       <span class="spacer" />
       <template v-if="user">
