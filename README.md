@@ -85,8 +85,7 @@ First question to try:
 3. Sign in as procurement, choose 200001 Rice Cooker 1.8L, set the date to that month and press **Explain with AI**.
 
 ## Demo video
-<!-- paste the GitHub video link on its own line (up to 3 minutes) -->
-VIDEO LINK HERE
+**[Watch the demo (2:58, silent with captions)](docs/demo/demo.mp4)**: a supplier submits a price, the item manager approves it, the SAP export, the procurement AI explanation and the audit trail. Typing and sign-ins are sped up.
 
 ## Architecture
 ![Architecture](docs/architecture.png)
