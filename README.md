@@ -1,4 +1,6 @@
-# Price change explainer extended: supplier price portal
+# Capstone 1 - Price Change Explainer (Scenario 2)
+
+Supplier price portal.
 
 A production-ready web system where Randicor Epic's suppliers submit new prices **with a required reason**. The item manager
 approves them, and procurement sees any product re-costed with the submitted prices plus an AI explanation of what changed and why.
