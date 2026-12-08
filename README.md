@@ -1,9 +1,16 @@
 # Capstone 1 - Price Change Explainer (Scenario 2)
 
-Supplier price portal.
+## About this project
+This is **Scenario 2** of my Capstone 1 project for **Randicor Epic Sdn Bhd**: a web-based **supplier price portal** that replaces suppliers emailing price lists and the item manager copying them into Excel.
 
-A production-ready web system where Randicor Epic's suppliers submit new prices **with a required reason**. The item manager
-approves them, and procurement sees any product re-costed with the submitted prices plus an AI explanation of what changed and why.
+- **Suppliers** sign in and submit a new price for their own items only (price, currency, price per unit, effective date) with a **required reason**. Vague reasons such as "price up" are refused.
+- **The item manager** reviews an approval queue that shows the old and new price, the % change and the reason. Changes above 30%, currency changes and past dates are **flagged**. The item manager approves, or rejects with a note.
+- **Approved prices are exported as a CSV in SAP condition layout** (for ME12 / MEK1). The portal **never writes to SAP or its database**; it only reads the SAP export files and the company Excel files.
+- **Procurement** picks a product and a date and sees it **re-costed with SAP's own rule** (average of valid supplier prices ÷ per × exchange rate). Before any submission, this matches SAP's costed BOM for all 12 products. Each item that moved shows its effect, its share of the change and the supplier's reason.
+- **Explain with AI** (OpenAI, `gpt-6-luna`) writes the explanation. Every reason, number and source is checked against the submissions before it is shown, and a rule-based answer is used if the AI fails. Suspicious text in a reason, such as an attempt to give the AI instructions, is ignored.
+- **Built for production (PR-1 to PR-17):** role-based accounts with lock-out, an append-only audit trail, backup and restore, structured logs, a health check, Docker and a Windows installer, plus CI with unit, end-to-end and load tests.
+
+**Results:** re-costing matches SAP for 12/12 products. The AI evaluation got 7/7 correct with gpt-6-luna at about USD 0.0003 and 3.4 s per question ([submission/evaluation.md](submission/evaluation.md)). The load test ran 20 users for 30 s with p95 66 ms and 0 errors.
 
 - Author: Shafiqah Nabila
 - Built with Nuxt 4 (Vue) on **Node.js 22 LTS**, SQLite, OpenAI. Licence: MIT ([LICENSE](LICENSE)).
@@ -87,7 +94,11 @@ First question to try:
 3. Sign in as procurement, choose 200001 Rice Cooker 1.8L, set the date to that month and press **Explain with AI**.
 
 ## Demo video
-**[Watch the demo (2:58, silent with captions)](docs/demo/demo.mp4)**: a supplier submits a price, the item manager approves it, the SAP export, the procurement AI explanation and the audit trail. Typing and sign-ins are sped up.
+A supplier submits a price, the item manager approves it, the SAP export, the procurement AI explanation and the audit trail. Typing and sign-ins are sped up. (2:58, silent with captions)
+
+<video src="https://raw.githubusercontent.com/ShafiqahNabila/c1-price-change-explainer-extended/main/docs/demo/demo.mp4" controls width="100%"></video>
+
+If the player does not appear, [open the video here](docs/demo/demo.mp4).
 
 ## Architecture
 ![Architecture](docs/architecture.png)
